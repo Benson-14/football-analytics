@@ -12,6 +12,14 @@ Extract → Transform → Load pipeline for football match data using Apache Air
 - **Apache Superset**: Analytics dashboard and visualization
 - **Docker Compose**: Multi-container orchestration
 
+## Project Architecture
+
+![Architecture Diagram](img/arch.png)
+
+## Dashboard Example
+
+![Dashboard Screenshot](img/analytics-view.png)
+
 ## Data Pipeline
 
 ```
@@ -156,130 +164,4 @@ football-analytics/
 │   └── setup_superset_data.py     # Superset data loader
 └── src_data/
     └── season-2425.csv            # Sample source data
-```
 
-
-## Management Commands
-
-## Docker Commands
-
-### Start services
-```bash
-docker compose up -d
-```
-
-### Stop services
-```bash
-docker compose down
-```
-
-### View logs
-```bash
-# All services
-docker compose logs -f
-
-# Specific service
-docker compose logs -f airflow-worker
-docker compose logs -f superset
-```
-
-### Restart Airflow (after DAG changes)
-```bash
-docker compose restart airflow-scheduler airflow-webserver
-```
-
-### Refresh Superset data (after ETL run)
-```bash
-docker exec superset python /tmp/setup_superset_data.py
-```
-
-### Reset everything
-```bash
-docker compose down -v
-docker compose up -d
-```
-
-
-## Troubleshooting
-
-### Airflow DAG not appearing
-```bash
-# Check if DAG file has syntax errors
-docker exec airflow-scheduler python /opt/airflow/dags/football_etl_dag.py
-
-# Restart scheduler
-docker compose restart airflow-scheduler
-```
-
-### MinIO connection issues
-```bash
-# Check if MinIO is healthy
-docker compose ps minio
-
-# Test connection from worker
-docker exec airflow-worker curl http://minio:9000/minio/health/live
-```
-
-### Superset can't connect to data
-```bash
-# Reload data
-docker exec superset python /tmp/setup_superset_data.py
-
-# Check DuckDB file
-docker exec superset ls -lh /tmp/football_analytics.db
-
-# Restart Superset
-docker compose restart superset
-```
-
-### Extract task fails (network errors)
-- The worker container has DNS configured (8.8.8.8, 8.8.4.4) for API access
-- Check logs: `docker compose logs airflow-worker`
-
-### Data not in MinIO
-```bash
-# Check warehouse bucket contents
-docker exec minio mc ls myminio/warehouse/
-
-# List all partitions
-docker exec minio mc ls --recursive myminio/warehouse/
-```
-
-
-## Features
-
-- ✅ Automated ETL pipeline with Apache Airflow
-- ✅ API data extraction from football-data.co.uk
-- ✅ Season-based data partitioning for query optimization
-- ✅ S3-compatible object storage with MinIO
-- ✅ Columnar Parquet format for analytics
-- ✅ Interactive dashboards with Apache Superset
-- ✅ DuckDB for efficient data processing
-- ✅ Docker containerization for easy deployment
-- ✅ Self-contained DAG file (all ETL logic in one place)
-- ✅ Automated Superset data loading on startup
-- ✅ Calculated metrics (win rates, shot accuracy, intensity scores)
-- ✅ Multi-league support (Premier League + La Liga)
-
-## Next Steps
-
-- [ ] Add incremental loading (only fetch new seasons)
-- [ ] Implement data quality checks
-- [ ] Add more leagues (Serie A, Bundesliga, Ligue 1)
-- [ ] Create more Superset dashboard charts
-- [ ] Add email notifications on pipeline failures
-- [ ] Implement ML models for match predictions
-- [ ] Add referee performance analytics
-- [ ] Create REST API for data access
-
-## References
-
-- [Apache Airflow Documentation](https://airflow.apache.org/docs/)
-- [Apache Superset Documentation](https://superset.apache.org/docs/intro)
-- [DuckDB Documentation](https://duckdb.org/docs/)
-- [MinIO Documentation](https://min.io/docs/)
-- [Football Data Source](https://www.football-data.co.uk/)
-
-## License
-
-MIT License - Feel free to use for your own projects!
